@@ -1,0 +1,234 @@
+{
+  "main": {
+    "id": "d4d94b21b2c4e70c",
+    "type": "split",
+    "children": [
+      {
+        "id": "f4fc5930b894fbc9",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "386dfc435b642af1",
+            "type": "leaf",
+            "state": {
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "新标签页"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "214df4abe8ac6d36",
+    "type": "split",
+    "children": [
+      {
+        "id": "301beaa3916df848",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "a5be47c236809ea5",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "文件列表"
+            }
+          },
+          {
+            "id": "b99c17666be040f4",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "搜索"
+            }
+          },
+          {
+            "id": "e764fd61d25c8642",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "书签"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 305.5
+  },
+  "right": {
+    "id": "a898f4958718f892",
+    "type": "split",
+    "children": [
+      {
+        "id": "cb77ca4dc065eeb3",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "6e5ea715df9a6459",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "SLAM/mini_vio/ESKF设计文档.md",
+                "collapseAll": true,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "ESKF设计文档 的反向链接列表"
+            }
+          },
+          {
+            "id": "d24c73ad5a29ad40",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "SLAM/mini_vio/ESKF设计文档.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "ESKF设计文档 的出链列表"
+            }
+          },
+          {
+            "id": "b6f9b611e49a127f",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "标签"
+            }
+          },
+          {
+            "id": "6d62bbe94e12b9c3",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "添加笔记属性"
+            }
+          },
+          {
+            "id": "ff0cdb3baf8fe8c6",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "ResNet 详解.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "ResNet 详解 的大纲"
+            }
+          }
+        ],
+        "currentTab": 4
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:打开快速切换": false,
+      "graph:查看关系图谱": false,
+      "canvas:新建白板": false,
+      "daily-notes:打开/创建今天的日记": false,
+      "templates:插入模板": false,
+      "command-palette:打开命令面板": false,
+      "bases:新建数据库": false
+    }
+  },
+  "active": "a5be47c236809ea5",
+  "lastOpenFiles": [
+    "未命名 1.canvas",
+    "未命名.base",
+    "未命名 1.base",
+    "未命名.canvas",
+    "DNN/大模型完整生命周期-从训练到使用.md",
+    "DNN/Transformer完整流程详解.md",
+    "DNN/CNN完整流程详解.md",
+    "DNN/BERT vs GPT.md",
+    "DNN/Self-Attention数学推导.md",
+    "DNN/位置编码详解.md",
+    "DNN/ResNet详解.md",
+    "DNN/卷积计算详解.md",
+    "DNN/PyTorch基础.md",
+    "DNN/感受野计算.md",
+    "DNN/BatchNorm详解.md",
+    "DNN/过拟合与正则化.md",
+    "DNN/激活函数对比.md",
+    "DNN/优化器对比.md",
+    "DNN/反向传播详解.md",
+    "DNN/MLP-DNN完整流程详解.md",
+    "ResNet 详解.md",
+    "DNN/ViT完整流程详解.md",
+    "Other",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/index.md",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/book/011-1.1._writing_a_simple_cpp_program.md",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/images/00075.jpg",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/images/00021.jpg",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/images/00007.jpg",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/book/013-1.3._a_word_about_comments.md",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/book/006-structure_of_this_book.md",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/book/000-cpp_primer_fifth_edition.md",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/images/teamlib.gif",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/images/previous.gif",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/images/next.gif",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/images/00143.jpg",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/images/00142.jpg",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/images/00141.jpg",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/images/00140.jpg",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/stylesheet.css",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/page_styles.css",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/images",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/217-z.html",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/216-x.html",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/215-w.html",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/214-v.html",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/book/217-z.md",
+    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/book/216-x.md",
+    "SLAM.canvas"
+  ]
+}
