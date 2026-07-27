@@ -4,11 +4,11 @@
     "type": "split",
     "children": [
       {
-        "id": "f4fc5930b894fbc9",
+        "id": "c116d97e1a4b2a6d",
         "type": "tabs",
         "children": [
           {
-            "id": "386dfc435b642af1",
+            "id": "0d44a2b872f0eb96",
             "type": "leaf",
             "state": {
               "type": "empty",
@@ -74,7 +74,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 305.5
+    "width": 368.5
   },
   "right": {
     "id": "a898f4958718f892",
@@ -152,13 +152,12 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "ResNet 详解.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
               },
               "icon": "lucide-list",
-              "title": "ResNet 详解 的大纲"
+              "title": "大纲"
             }
           }
         ],
@@ -182,37 +181,46 @@
   },
   "active": "a5be47c236809ea5",
   "lastOpenFiles": [
+    "DNN/Transformer/Transformer完整流程详解.md",
+    "DNN/通用基础/大模型完整生命周期-从训练到使用.md",
+    "DNN/通用基础/任务与函数选型指南.md",
+    "DNN/通用基础/求导与优化-从牛顿法到深度学习.md",
+    "DNN/通用基础/过拟合与正则化.md",
+    "DNN/通用基础/激活函数对比.md",
+    "DNN/通用基础/优化器对比.md",
+    "DNN/通用基础/反向传播详解.md",
+    "DNN/通用基础/BatchNorm详解.md",
+    "DNN/通用基础/PyTorch基础.md",
+    "DNN/通用基础/MLP-DNN完整流程详解.md",
+    "DNN/Transformer/大模型完整生命周期-从训练到使用.md",
+    "DNN/Transformer/ViT完整流程详解.md",
+    "DNN/Transformer/BERT vs GPT.md",
+    "DNN/Transformer/位置编码详解.md",
+    "DNN/Transformer/Self-Attention数学推导.md",
+    "DNN/CNN/ResNet详解.md",
+    "DNN/CNN/感受野计算.md",
+    "DNN/CNN/卷积计算详解.md",
+    "DNN/CNN/CNN完整流程详解.md",
+    "DNN/通用基础",
+    "DNN/Transformer",
+    "DNN/CNN",
+    "DNN/Transformer完整流程详解.md",
+    "DNN/激活函数对比.md",
+    "T.md",
+    "DNN/~$成都市非法倾倒处置固体废物培训.pptx",
+    "DNN/成都市非法倾倒处置固体废物培训.pptx",
+    "DNN/求导与优化-从牛顿法到深度学习.md",
+    "DNN/大模型完整生命周期-从训练到使用.md",
+    "SLAM/从零手写VIO/PPT/L3BundleAdjustment.pdf",
+    "SLAM/从零手写VIO/VINS_Course_后端优化分析_第一部分.md",
     "未命名 1.canvas",
     "未命名.base",
     "未命名 1.base",
     "未命名.canvas",
-    "DNN/大模型完整生命周期-从训练到使用.md",
-    "DNN/Transformer完整流程详解.md",
-    "DNN/CNN完整流程详解.md",
-    "DNN/BERT vs GPT.md",
-    "DNN/Self-Attention数学推导.md",
-    "DNN/位置编码详解.md",
-    "DNN/ResNet详解.md",
-    "DNN/卷积计算详解.md",
-    "DNN/PyTorch基础.md",
-    "DNN/感受野计算.md",
-    "DNN/BatchNorm详解.md",
-    "DNN/过拟合与正则化.md",
-    "DNN/激活函数对比.md",
-    "DNN/优化器对比.md",
-    "DNN/反向传播详解.md",
-    "DNN/MLP-DNN完整流程详解.md",
-    "ResNet 详解.md",
-    "DNN/ViT完整流程详解.md",
     "Other",
-    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/index.md",
-    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/book/011-1.1._writing_a_simple_cpp_program.md",
     "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/images/00075.jpg",
     "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/images/00021.jpg",
     "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/images/00007.jpg",
-    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/book/013-1.3._a_word_about_comments.md",
-    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/book/006-structure_of_this_book.md",
-    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/book/000-cpp_primer_fifth_edition.md",
     "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/images/teamlib.gif",
     "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/images/previous.gif",
     "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/images/next.gif",
@@ -221,14 +229,6 @@
     "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/images/00141.jpg",
     "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/images/00140.jpg",
     "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/stylesheet.css",
-    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/page_styles.css",
-    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/images",
-    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/217-z.html",
-    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/216-x.html",
-    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/215-w.html",
-    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/214-v.html",
-    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/book/217-z.md",
-    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/book/216-x.md",
     "SLAM.canvas"
   ]
 }
