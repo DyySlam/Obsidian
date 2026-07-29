@@ -88,12 +88,11 @@ GPT、LLaMA、Qwen 等主流大模型都采用 **Decoder-Only** 架构。以下�
 ```mermaid
 flowchart TD
     S0["输入: 我 爱 深 度 学 习<br/>分词 → Token IDs"] --> EMB["Token Embedding<br/>[6, 512]"]
-    EMB --> ROPE["RoPE 旋转位置编码<br/>给 Q/K 注入位置信息"]
 
-    ROPE --> BLOCK1
+    EMB --> BLOCK1
 
     subgraph BLOCK1["Decoder Block × 6 层（循环）"]
-        N1["Pre-RMSNorm"] --> MHA["Masked Multi-Head Self-Attention<br/>含 Q/K/V 投影 + RoPE + Causal Mask + 输出投影 W_O"]
+        N1["Pre-RMSNorm"] --> MHA["Masked Multi-Head Self-Attention<br/>Q/K/V 投影 → RoPE → Causal Mask → 输出投影 W_O"]
         MHA --> ADD1["残差连接"]
         ADD1 --> N2["Pre-RMSNorm"]
         N2 --> FFN["Feed-Forward Network (SwiGLU)<br/>512 → 2048 → 512"]
@@ -109,7 +108,6 @@ flowchart TD
 
     style S0 fill:#e1f5fe
     style EMB fill:#e1f5fe
-    style ROPE fill:#f3e5f5
     style MHA fill:#f3e5f5
     style FFN fill:#e8f5e9
     style LIN fill:#fff3e0
@@ -165,109 +163,14 @@ $$
 
 **权重初始化**：Embedding 矩阵通常用正态分布 $\mathcal{N}(0, 0.02)$ 初始化（GPT 标准），有些模型会乘以 $d_{model}^{-1/2}$ 做缩放。
 
-### 0.3 RoPE：旋转位置编码
-
-> [!important] 为什么需要位置编码？
-> Self-Attention 本身**没有顺序概念**——"我爱深度学习"和"学习深度爱我"对 Attention 来说完全一样！必须把位置信息注入进去。
-
-#### 为什么不用原始的正弦位置编码？
-
-原始 Transformer 把位置编码**加**到 Embedding 上。但这有一个问题：位置信息会被后续的线性投影"稀释"，且无法直接表达"相对位置"。
-
-RoPE（Rotary Position Embedding）的思路完全不同：**不去改 Embedding，而是在 Q 和 K 上做旋转变换**，让 Attention 的内积自然包含相对位置信息。
-
-#### RoPE 的核心原理
-
-把 Q（或 K）向量的维度两两配对，每一对看作一个二维平面上的点，然后根据词的位置**旋转**一个角度：
-
-$$
-\theta_i = \text{pos} \cdot 10000^{-2i/d_{model}}
-$$
-
-| 符号 | 含义 |
-|------|------|
-| $\text{pos}$ | 词在句子中的位置（0, 1, 2, ...） |
-| $i$ | 维度对索引（0 到 $d_k/2 - 1$，即 0 到 31） |
-| $\theta_i$ | 第 $i$ 对维度的旋转角度 |
-
-对于位置 $m$ 的 Q 向量，第 $i$ 对维度 $(q_{2i}, q_{2i+1})$ 的旋转：
-
-$$
-\begin{bmatrix} q'_{2i} \\ q'_{2i+1} \end{bmatrix} = \begin{bmatrix} \cos(m\theta_i) & -\sin(m\theta_i) \\ \sin(m\theta_i) & \cos(m\theta_i) \end{bmatrix} \begin{bmatrix} q_{2i} \\ q_{2i+1} \end{bmatrix}
-$$
-
-> [!example] 类比
-> 想象 64 维向量是 32 个钟表指针，每个指针在不同频率上转动。位置 0 的词所有指针指向 12 点方向，位置 1 的词每个指针转一小格，位置 2 的词转两小格……不同的维度对有不同的"转速"（频率），低频对转得慢（编码粗粒度位置），高频对转得快（编码细粒度位置）。
-
-#### 为什么 RoPE 能表达相对位置？
-
-关键性质：当 Q 在位置 $m$、K 在位置 $n$ 时，Attention 分数 $Q_m \cdot K_n$ 的结果**只取决于相对距离 $m - n$**：
-
-$$
-\langle R_m q, \; R_n k \rangle = q^T R_m^T R_n k = q^T R_{n-m} k
-$$
-
-其中 $R_m$ 是位置 $m$ 对应的旋转矩阵，$R_m^T R_n = R_{n-m}$（旋转的合成律）。
-
-这意味着：不管两个词的绝对位置在哪，只要它们的**相对距离**相同，Attention 分数就相同——这正是我们想要的。
-
-#### 实际维度演示
-
-以 $d_k = 64$（每个头 64 维）、序列长度 6 为例：
-
-| 位置 $m$ | 维度对 0（最低频） $\theta_0 = 1$ | 维度对 1 $\theta_1 = 10000^{-1/32}$ | ... | 维度对 31（最高频） $\theta_{31} = 10000^{-31/32}$ |
-|-----------|------|------|-----|------|
-| 0（"我"） | 旋转 $0$ 弧度 | 旋转 $0$ 弧度 | ... | 旋转 $0$ 弧度 |
-| 1（"爱"） | 旋转 $1$ 弧度 | 旋转 $0.74$ 弧度 | ... | 旋转 $0.001$ 弧度 |
-| 2（"深"） | 旋转 $2$ 弧度 | 旋转 $1.49$ 弧度 | ... | 旋转 $0.002$ 弧度 |
-| 3（"度"） | 旋转 $3$ 弧度 | 旋转 $2.23$ 弧度 | ... | 旋转 $0.003$ 弧度 |
-| 4（"学"） | 旋转 $4$ 弧度 | 旋转 $2.97$ 弧度 | ... | 旋转 $0.004$ 弧度 |
-| 5（"习"） | 旋转 $5$ 弧度 | 旋转 $3.72$ 弧度 | ... | 旋转 $0.005$ 弧度 |
-
-> [!tip] 低频 vs 高频
-> - 低频维度对（$\theta$ 大）转得快，编码绝对位置——适合区分"在第 1 个位置还是第 5 个位置"
-> - 高频维度对（$\theta$ 小）转得慢，编码相对位置——适合区分"相邻还是相隔很远"
->
-> 这种多频率设计让 RoPE 同时捕获局部和全局的位置关系。
-
-#### 代码实现
-
-```python
-class RoPE(nn.Module):
-    def __init__(self, d_k, max_len=5000):
-        super().__init__()
-        # 计算每个维度对的频率: theta_i = 10000^(-2i/d_k)
-        freqs = 1.0 / (10000 ** (torch.arange(0, d_k, 2).float() / d_k))  # [d_k/2]
-        positions = torch.arange(max_len).float()  # [max_len]
-        # 计算每个位置每个维度对的角度: m * theta_i
-        angles = positions.unsqueeze(1) * freqs.unsqueeze(0)  # [max_len, d_k/2]
-        # 预计算 cos 和 sin
-        self.register_buffer('cos', torch.cos(angles))
-        self.register_buffer('sin', torch.sin(angles))
-
-    def forward(self, x):
-        # x: [batch, heads, seq_len, d_k]
-        seq_len = x.size(-2)
-        cos = self.cos[:seq_len]  # [seq_len, d_k/2]
-        sin = self.sin[:seq_len]
-        # 两两配对旋转
-        x1 = x[..., 0::2]  # 偶数维度 [batch, heads, seq_len, d_k/2]
-        x2 = x[..., 1::2]  # 奇数维度
-        rotated = torch.stack([
-            x1 * cos - x2 * sin,  # 旋转后的偶数维
-            x1 * sin + x2 * cos   # 旋转后的奇数维
-        ], dim=-1).flatten(-2)
-        return rotated
-```
-
-> [!note] RoPE 不增加参数
-> RoPE 的旋转角度是**固定计算**的（不需要学习），只需要预计算 cos/sin 值存储在 buffer 中。这与可学习的位置编码不同。
+> [!note] 位置编码在哪？
+> 原始 Transformer 在此步骤把位置编码**加**到 Embedding 上。但主流大模型（GPT/LLaMA）改用 RoPE，它不是预处理步骤，而是在 Attention 内部对 Q 和 K 做旋转变换。详见下方第 1.4 节。
 
 ---
 
 ## 第 1 层：Masked Multi-Head Self-Attention
 
-这是 Transformer 的核心层。分 5 个子步骤拆解。
+这是 Transformer 的核心层，分 7 个子步骤拆解。
 
 ### 1.1 Pre-RMSNorm（前置归一化）
 
@@ -323,20 +226,140 @@ $$
 
 **权重初始化**：$W_Q, W_K, W_V$ 用正态分布 $\mathcal{N}(0, 0.02)$ 初始化。偏置 $b_Q = b_K = b_V = 0$（主流模型通常不用偏置）。
 
-### 1.3 拆分多头 + RoPE 旋转
+### 1.3 拆分多头
 
-把 512 维拆成 8 个头，每个头 64 维：
+把 512 维拆成 8 个头，每个头 64 维，8 个头并行计算：
 
 | 步骤 | 形状 | 说明 |
 |------|------|------|
 | $Q$ 重塑 | $[6, 8, 64]$ | 6 个位置 × 8 个头 × 64 维 |
-| 转置 | $[8, 6, 64]$ | 8 个头并行计算 |
-| 应用 RoPE | $[8, 6, 64]$ | 对 Q 和 K 旋转 |
+| 转置 | $[8, 6, 64]$ | 把头维度提前，8 个头并行 |
 
-> [!important] RoPE 只作用于 Q 和 K
-> RoPE 只旋转 Q 和 K，**不旋转 V**。因为 Attention 分数是 $Q \cdot K^T$，只有 Q 和 K 的旋转才能在点积中产生相对位置信息。V 只是加权求和的内容，不需要位置信息。
+> [!note] 为什么要拆多头？
+> 单个 Attention 只能学一种关系。8 个头各看 64 维，可以并行关注不同方面——头 1 看主谓关系，头 2 看修饰关系，头 3 看指代关系……最后在输出投影时融合。
 
-### 1.4 Causal Mask（因果掩码）
+### 1.4 RoPE：旋转位置编码
+
+#### 问题：Attention 不知道词序
+
+> [!important] Attention 是"位置盲"的
+> Self-Attention 计算 $Q K^T$ 时只看词的内容，不看位置。"我爱深度学习"和"学习深度爱我"对 Attention 来说**完全一样**！必须把位置信息注入进去。
+
+#### 旧方案 vs RoPE 的思路
+
+| 方案 | 做法 | 问题/优势 |
+|------|------|----------|
+| **旧方案**（原始 Transformer） | 把位置编码**加**到 Embedding 上 | 位置信息经过 $W_Q, W_K$ 线性投影后被"稀释" |
+| **RoPE** | 不碰 Embedding，在 Q/K 算好之后**旋转**它们 | 位置信息直接出现在 $Q \cdot K^T$ 的点积中 |
+
+#### 用 2D 旋转理解核心原理
+
+先简化到最简单的情况：假设每个头只有 2 维（实际是 64 维）。把 Q 的两个维度 $(q_0, q_1)$ 看作 2D 平面上的一个点。
+
+**根据词的位置旋转一个角度**——位置越靠后，转得越多：
+
+| 词 | 位置 $m$ | 旋转角度 $m\theta$ | 直觉 |
+|----|---------|---------------------|------|
+| 我 | 0 | $0$ | 不转，指向原方向 |
+| 爱 | 1 | $\theta$ | 转 1 格 |
+| 深 | 2 | $2\theta$ | 转 2 格 |
+| 度 | 3 | $3\theta$ | 转 3 格 |
+| 学 | 4 | $4\theta$ | 转 4 格 |
+| 习 | 5 | $5\theta$ | 转 5 格 |
+
+旋转操作就是标准的 2D 旋转矩阵：
+
+$$
+\begin{bmatrix} q'_0 \\ q'_1 \end{bmatrix} = \begin{bmatrix} \cos(m\theta) & -\sin(m\theta) \\ \sin(m\theta) & \cos(m\theta) \end{bmatrix} \begin{bmatrix} q_0 \\ q_1 \end{bmatrix}
+$$
+
+> [!example] 类比：时钟指针
+> 想象每个词手持一根指针。"我"的指针指向 12 点（不转），"爱"转一格，"深"转两格……位置越靠后指针转得越多。当"爱"（位置 1）去查询"我"（位置 0）时，两根指针的**夹角**就是 $\theta$——这个夹角编码了它们的**相对距离**。
+
+#### 为什么旋转能编码相对位置？
+
+这是 RoPE 最精妙的地方。当 Q 在位置 $m$、K 在位置 $n$ 时：
+
+- Q 旋转了 $m\theta$
+- K 旋转了 $n\theta$
+- 它们的点积 $Q_m \cdot K_n$ 取决于**夹角** $(m - n)\theta$
+
+数学上，旋转矩阵满足 $R_m^T R_n = R_{n-m}$（旋转的合成律），所以：
+
+$$
+\langle R_m q, \; R_n k \rangle = q^T R_{n-m} k
+$$
+
+**结果只取决于相对距离 $n - m$，与绝对位置无关。** 不管"爱"在第 1 个位置还是第 100 个位置，只要它和"我"的距离是 1，Attention 分数就一样。
+
+> [!tip] 这正是我们想要的
+> "我爱猫"中"爱"→"我"的关系，和"你爱猫"中"爱"→"你"的关系，本质上是一样的（都是动词看主语）。相对位置编码让模型学到的是这种**关系模式**，而不是死记绝对位置。
+
+#### 扩展到 64 维：多频率设计
+
+实际每个头有 64 维。把 64 维**两两配对**，得到 32 个 2D 平面，每个平面用不同的频率独立旋转：
+
+$$
+\theta_i = 10000^{-2i/d_k}, \quad i = 0, 1, \ldots, 31
+$$
+
+| 维度对 | 频率 $\theta_i$ | 旋转速度 | 擅长 |
+|--------|----------------|----------|------|
+| 第 0 对 | $\theta_0 = 1$ | 最快：每位置转 1 弧度 | 区分相邻词（位置 1 vs 2） |
+| 第 1 对 | $\theta_1 \approx 0.74$ | 较快 | 短距离关系 |
+| ... | ... | ... | ... |
+| 第 31 对 | $\theta_{31} \approx 0.001$ | 最慢：1000 个位置才转 1 弧度 | 区分远距离词（位置 1 vs 5000） |
+
+> [!note] 为什么需要多频率？
+> 只用一个频率就像只有一把尺子——要么刻度太粗（量不了毫米），要么刻度太细（量不了米）。32 个频率就像 32 把不同精度的尺子叠加——高频对量近距离（"爱"和"深"隔了几个词），低频对量远距离（"我"和"习"隔了多远），合在一起既有细粒度又有粗粒度的位置感知。
+
+#### RoPE 只作用于 Q 和 K
+
+> [!important] V 不需要旋转
+> RoPE 只旋转 Q 和 K，**不旋转 V**。因为位置信息只需要出现在打分环节（$Q \cdot K^T$）。V 是被加权求和的"内容"，它本身不需要知道自己在哪个位置——就像考试阅卷时，老师只需要知道题目和答案的对应关系（Q 和 K 的匹配），不需要知道答案本身写在第几页（V 的位置）。
+
+#### 实际维度
+
+| 步骤 | 形状 | 说明 |
+|------|------|------|
+| 拆分多头后的 Q | $[8, 6, 64]$ | 8 头 × 6 词 × 64 维 |
+| 应用 RoPE（Q 和 K） | $[8, 6, 64]$ | 32 对维度各自旋转，形状不变 |
+| V（不旋转） | $[8, 6, 64]$ | 保持原样 |
+
+#### 代码实现
+
+```python
+class RoPE(nn.Module):
+    def __init__(self, d_k, max_len=5000):
+        super().__init__()
+        # 计算每个维度对的频率: theta_i = 10000^(-2i/d_k)
+        freqs = 1.0 / (10000 ** (torch.arange(0, d_k, 2).float() / d_k))  # [32]
+        positions = torch.arange(max_len).float()  # [max_len]
+        # 每个位置每个维度对的角度: m * theta_i
+        angles = positions.unsqueeze(1) * freqs.unsqueeze(0)  # [max_len, 32]
+        # 预计算 cos/sin（不学习，固定值）
+        self.register_buffer('cos', torch.cos(angles))
+        self.register_buffer('sin', torch.sin(angles))
+
+    def forward(self, x):
+        # x: [batch, heads, seq_len, d_k]
+        seq_len = x.size(-2)
+        cos = self.cos[:seq_len]  # [seq_len, 32]
+        sin = self.sin[:seq_len]
+        x1 = x[..., 0::2]  # 偶数维 [batch, heads, seq_len, 32]
+        x2 = x[..., 1::2]  # 奇数维
+        # 2D 旋转: [x1, x2] → [x1*cos - x2*sin, x1*sin + x2*cos]
+        rotated = torch.stack([
+            x1 * cos - x2 * sin,
+            x1 * sin + x2 * cos
+        ], dim=-1).flatten(-2)
+        return rotated
+```
+
+> [!note] RoPE 不增加参数
+> RoPE 的 cos/sin 是**固定计算**的（不需要学习），只需预计算并存储。它是一个无参数的数学变换，不像 Embedding 那样需要训练。
+
+### 1.5 Causal Mask（因果掩码）
 
 > [!important] 为什么需要 Mask？
 > 训练时整个句子一次性输入，但生成第 $t$ 个词时模型**不能偷看第 $t+1$ 个词及之后的内容**。Causal Mask 把"未来"位置的注意力分数设为 $-\infty$，Softmax 后变 0。
@@ -372,7 +395,7 @@ $$
 > [!example] 类比
 > Causal Mask 就像考试时用纸盖住后面的题目——你只能看到当前和之前的题，不能偷看后面。Padding Mask 就像跳过空白答题卡——那些不存在的题目不需要关注。
 
-### 1.5 Scaled Dot-Product Attention
+### 1.6 Scaled Dot-Product Attention
 
 对每个头（8 个头并行）：
 
@@ -410,7 +433,7 @@ graph LR
     end
 ```
 
-### 1.6 输出投影 $W_O$（Concat + Linear）
+### 1.7 输出投影 $W_O$（Concat + Linear）
 
 8 个头的输出拼接后，通过输出投影矩阵 $W_O$ 融合：
 
@@ -432,7 +455,7 @@ $$
 
 **权重初始化**：$W_O$ 用正态分布 $\mathcal{N}(0, 0.02)$ 初始化。
 
-### 1.7 残差连接
+### 1.8 残差连接
 
 $$
 x_{out} = x + \text{Dropout}(\text{MultiHead}(\text{RMSNorm}(x)))
