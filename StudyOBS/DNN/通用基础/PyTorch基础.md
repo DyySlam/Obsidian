@@ -29,8 +29,7 @@ aliases:
 
 ## 1. Tensor 基础
 
-Tensor（张量）是 PyTorch 的核心数据结构，类似于 NumPy 的 ndarray，但可以在 GPU 上加速运算。**对运镜小车而言，Tensor 就是所有传感器数据的统一封装格式**——无论 IMU 的六轴数据、编码器的脉冲计数，还是相机的像素矩阵，最终都要转成 Tensor 才能喂给模型。
-
+Tensor（张量）是 PyTorch 的核心数据结构，类似于 NumPy 的 ndarray，但可以在 GPU 上加速运算。
 ### 1.1 创建 Tensor
 
 ```python

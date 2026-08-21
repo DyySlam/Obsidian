@@ -174,6 +174,7 @@ $$
 
 ### 1.1 Pre-RMSNorm（前置归一化）
 
+【每个词的512维向量单独归一化】
 主流架构在送入 Attention 之前先做归一化（Pre-Norm），而不是原始论文的 Post-Norm。
 
 **RMSNorm**（Root Mean Square Normalization）比 LayerNorm 更简洁——不减均值，只除以均方根：
@@ -182,12 +183,12 @@ $$
 \text{RMSNorm}(x) = \gamma \cdot \frac{x}{\sqrt{\frac{1}{d}\sum_{i=1}^{d} x_i^2 + \epsilon}}
 $$
 
-| 对比 | LayerNorm（原始） | RMSNorm（主流） |
-|------|-------------------|---------------|
-| 减均值 | $\checkmark$ | $\times$ |
-| 除标准差 | $\checkmark$ | 除均方根 |
-| 参数 | $\gamma, \beta$ | 只有 $\gamma$ |
-| 计算量 | 较大 | 较小（少算均值） |
+| 对比   | LayerNorm（原始）   | RMSNorm（主流） |
+| ---- | --------------- | ----------- |
+| 减均值  | $\checkmark$    | $\times$    |
+| 除标准差 | $\checkmark$    | 除均方根        |
+| 参数   | $\gamma, \beta$ | 只有 $\gamma$ |
+| 计算量  | 较大              | 较小（少算均值）    |
 
 > [!note] 为什么 Pre-Norm 比 Post-Norm 好？
 > Post-Norm（先算子层再归一化）在深层网络中梯度不稳定。Pre-Norm（先归一化再算子层）让梯度可以直接通过残差路径传播到任意层，训练更稳定。GPT-2 之后几乎所有大模型都用 Pre-Norm。
@@ -486,7 +487,9 @@ graph LR
 
 ## 第 2 层：Feed-Forward Network（SwiGLU）
 
-### 2.1 主流激活函数：SwiGLU
+【Pre-RMSNorm前置归一化，单独的训练参数$\gamma$】
+
+### 2.1主流激活函数：SwiGLU
 
 原始 Transformer 用 ReLU：$\text{FFN}(x) = \max(0, xW_1 + b_1) W_2 + b_2$
 
@@ -596,6 +599,7 @@ $$
 
 > [!important] 权重共享（Weight Tying）
 > 很多模型（GPT-2、LLaMA）让输出投影矩阵 $W_{out}$ 和 Token Embedding 矩阵**共享权重**（$W_{out} = \text{Embedding}$）。因为"从词到向量"和"从向量到词"是互逆过程，共享权重既减少参数量又能提升效果。
+> 共享权重之后，则求导求梯度之后同时作用。
 >
 > 如果不共享，$W_{out}$ 用正态分布 $\mathcal{N}(0, 0.02)$ 初始化。
 
@@ -949,6 +953,8 @@ graph TD
 ### Encoder Block
 
 Encoder 的 Self-Attention **没有 Causal Mask**——每个词可以看到所有词（包括未来）。
+
+Encoder只有自注意力机制，Decoder有交叉注意力机制Cross-Attention。
 
 Encoder Block 结构：
 - Self-Attention（无 Mask）→ Add & Norm → FFN → Add & Norm

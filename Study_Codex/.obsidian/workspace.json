@@ -1,0 +1,215 @@
+{
+  "main": {
+    "id": "ec9d3574a16a993a",
+    "type": "split",
+    "children": [
+      {
+        "id": "4cc820a8f190053b",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "b808db2f4c05372d",
+            "type": "leaf",
+            "state": {
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "新标签页"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "917af524ce7deabf",
+    "type": "split",
+    "children": [
+      {
+        "id": "d2f72f9dd61927e6",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "c2aa8cfe60311715",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "文件列表"
+            }
+          },
+          {
+            "id": "8747d6a500746266",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "搜索"
+            }
+          },
+          {
+            "id": "13c256b167fb3672",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "书签"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "right": {
+    "id": "79f438dc0de3c9d6",
+    "type": "split",
+    "children": [
+      {
+        "id": "13295952ec4f74b9",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "ecadac403037104e",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "反向链接"
+            }
+          },
+          {
+            "id": "06b69c827d7d59d7",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "出链"
+            }
+          },
+          {
+            "id": "8f4fa540b34b4c56",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "标签"
+            }
+          },
+          {
+            "id": "7990e2a5ece721bd",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "添加笔记属性"
+            }
+          },
+          {
+            "id": "7d83750dfd23d6b2",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "大纲"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:打开快速切换": false,
+      "graph:查看关系图谱": false,
+      "canvas:新建白板": false,
+      "daily-notes:打开/创建今天的日记": false,
+      "templates:插入模板": false,
+      "command-palette:打开命令面板": false,
+      "bases:新建数据库": false
+    }
+  },
+  "active": "b808db2f4c05372d",
+  "lastOpenFiles": [
+    "AI-机器学习从0到1/00-完整主讲义/05-CNN完整流程.md",
+    "未命名 1.base",
+    "未命名.base",
+    "AI-机器学习从0到1/02-机器学习数学/06-导数偏导数与梯度.md",
+    "AI-机器学习从0到1/01-Python与数据工具/11-项目-CSV到数据分析报告.md",
+    "AI-机器学习从0到1/11-综合项目/README.md",
+    "AI-机器学习从0到1/00-完整主讲义/11-综合项目完整路线.md",
+    "AI-机器学习从0到1/11-综合项目/08-毕业项目-端到端AI系统.md",
+    "AI-机器学习从0到1/11-综合项目/07-项目-RAG与工具调用应用.md",
+    "AI-机器学习从0到1/11-综合项目/06-项目-LLM的QLoRA微调.md",
+    "AI-机器学习从0到1/11-综合项目/05-项目-从零训练MiniGPT-综合验收.md",
+    "AI-机器学习从0到1/11-综合项目/04-项目-强化学习智能体.md",
+    "AI-机器学习从0到1/11-综合项目/03-项目-CNN图像分类器.md",
+    "AI-机器学习从0到1/11-综合项目/02-项目-表格数据分类.md",
+    "AI-机器学习从0到1/11-综合项目/01-项目-NumPy手写线性回归与Logistic回归.md",
+    "AI-机器学习从0到1/00-完整主讲义/06-强化学习完整流程.md",
+    "AI-机器学习从0到1/00-完整主讲义/09-生成模型与多模态完整流程.md",
+    "AI-机器学习从0到1/00-完整主讲义/08-大语言模型完整生命周期.md",
+    "AI-机器学习从0到1/08-大语言模型训练与应用/02-LLM语料获取清洗去重与过滤.md",
+    "AI-机器学习从0到1/08-大语言模型训练与应用/01-LLM生命周期总览.md",
+    "AI-机器学习从0到1/05-CNN与计算机视觉/07-VGG与深层网络.md",
+    "AI-机器学习从0到1/05-CNN与计算机视觉/04-池化感受野与下采样.md",
+    "AI-机器学习从0到1/07-序列模型与Transformer/00-Transformer完整流程-从文本到训练与推理.md",
+    "AI-机器学习从0到1/00-完整主讲义/10-AI工程化与MLOps完整流程.md",
+    "AI-机器学习从0到1/00-完整主讲义/04-神经网络完整流程.md",
+    "AI-机器学习从0到1/06-强化学习/01-强化学习基本要素.md",
+    "AI-机器学习从0到1/00-完整主讲义/03-经典机器学习完整流程.md"
+  ]
+}
