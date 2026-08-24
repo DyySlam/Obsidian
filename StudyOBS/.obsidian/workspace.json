@@ -4,21 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "8665ddddef134e70",
+        "id": "da23a4e91e1fa07a",
         "type": "tabs",
         "children": [
           {
-            "id": "6a2c7c87b8cc2c87",
+            "id": "bcb5bbc4f3834ce7",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "DNN/CNN/CNN完整流程详解.md",
+                "file": "DNN/强化学习/策略梯度与PPO完整流程详解.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "CNN完整流程详解"
+              "title": "策略梯度与PPO完整流程详解"
             }
           }
         ]
@@ -80,7 +80,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 307.30078125,
+    "width": 293.609375,
     "collapsed": true
   },
   "right": {
@@ -166,9 +166,19 @@
               "icon": "lucide-list",
               "title": "大纲"
             }
+          },
+          {
+            "id": "8f8517003d2b47be",
+            "type": "leaf",
+            "state": {
+              "type": "git-view",
+              "state": {},
+              "icon": "git-pull-request",
+              "title": "Source Control"
+            }
           }
         ],
-        "currentTab": 4
+        "currentTab": 5
       }
     ],
     "direction": "horizontal",
@@ -183,49 +193,50 @@
       "daily-notes:打开/创建今天的日记": false,
       "templates:插入模板": false,
       "command-palette:打开命令面板": false,
-      "bases:新建数据库": false
+      "bases:新建数据库": false,
+      "obsidian-git:Open Git source control": false
     }
   },
-  "active": "6a2c7c87b8cc2c87",
+  "active": "bcb5bbc4f3834ce7",
   "lastOpenFiles": [
+    "DNN/强化学习/策略梯度与PPO详解.md",
+    "DNN/强化学习/DQN完整流程详解.md",
+    "DNN/强化学习/Q-Learning完整流程详解.md",
+    "DNN/强化学习/强化学习基础-MDP与贝尔曼方程.md",
+    "DNN/强化学习/强化学习在机器人中的应用.md",
+    "DNN/强化学习/Q-Learning与DQN完整流程详解.md",
+    "DNN/Transformer/ViT完整流程详解.md",
+    "DNN/其他应用/3DGS完整流程详解.md",
+    "DNN/其他应用/2D扩散模型-DDPM完整流程详解.md",
+    "DNN/Transformer/Encoder-Decoder Transformer完整流程详解.md",
+    "DNN/Transformer/Transformer完整流程详解.md",
+    "DNN/通用基础/反向传播详解.md",
+    "DNN/CNN/ResNet-18-34完整流程详解.md",
+    "Hardware/lessonv3-slides.pdf",
+    "Linux/快捷操作指令集.md",
+    "APP/3D记录.md",
+    "Agent/AI-Agents-in-Depth-zh-CN.pdf",
+    "Hardware/从电流到镜头-机器人产品系统.md",
+    "从电流到镜头-机器人产品系统.md",
+    "Hardware",
+    "lessonv3.html",
+    "DNN/CNN/ResNet详解.md",
+    "未命名.base",
+    "DNN/CNN/CNN完整流程详解.md",
     "DNN/CNN/卷积计算详解.md",
     "DNN/通用基础/PyTorch基础.md",
-    "DNN/其他应用/2D扩散模型-DDPM完整流程详解.md",
     "DNN/其他应用/Stable Diffusion与条件生成完整流程详解.md",
-    "DNN/其他应用/3DGS完整流程详解.md",
-    "DNN/CNN/ResNet-18-34完整流程详解.md",
     "DNN/其他应用",
-    "DNN/CNN/ResNet详解.md",
-    "DNN/CNN/CNN完整流程详解.md",
     "DNN/通用基础/BatchNorm详解.md",
     "DNN/通用基础/优化器对比.md",
     "DNN/通用基础/激活函数对比.md",
     "DNN/通用基础/过拟合与正则化.md",
-    "DNN/通用基础/MLP-DNN完整流程详解.md",
-    "DNN/通用基础/求导与优化-从牛顿法到深度学习.md",
-    "DNN/通用基础/任务与函数选型指南.md",
-    "DNN/强化学习/强化学习基础-MDP与贝尔曼方程.md",
-    "DNN/Transformer/Self-Attention数学推导.md",
-    "DNN/Transformer/ViT完整流程详解.md",
-    "DNN/通用基础/大模型完整生命周期-从训练到使用.md",
-    "DNN/强化学习/策略梯度与PPO详解.md",
-    "DNN/强化学习/Q-Learning与DQN完整流程详解.md",
-    "DNN/Transformer/Transformer完整流程详解.md",
-    "未命名.base",
-    "Agent/AI-Agents-in-Depth-zh-CN.pdf",
     "未命名.canvas",
     "AI/Pasted image 20260302152603.png",
-    "DNN/Transformer/BERT vs GPT.md",
     "Agent",
     "未命名文件夹",
-    "Agent/skills/json-canvas/references/EXAMPLES.md",
     "Agent/skills/json-canvas/references",
-    "Agent/skills/json-canvas/SKILL.md",
     "Agent/skills/json-canvas",
-    "Agent/skills/obsidian-cli/SKILL.md",
-    "Agent/skills/obsidian-cli",
-    "Agent/skills/obsidian-bases/references",
-    "Agent/skills/obsidian-bases",
     "未命名 1.canvas",
     "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/images/00075.jpg",
     "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/images/00021.jpg",

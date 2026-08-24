@@ -157,8 +157,6 @@ graph TD
     style 展平 fill:#f3e5f5
 ```
 
-> [!example] 类比
-> 运镜小车把一整段连续视频按每秒 1 帧切成一张张图片。ViT 把一张大图按 16x16 像素切成一个个小方块。每个小方块就是 Transformer 要处理的一个"词"。
 
 ### 1.2 代码实现
 
@@ -183,6 +181,7 @@ patch_embed = nn.Conv2d(3, 768, kernel_size=16, stride=16)
 
 > [!note] 为什么用 Conv2d 等效切 Patch？
 > `Conv2d(kernel=16, stride=16)` 的卷积核大小等于步长，没有重叠，等价于把图片切成 16x16 小块并对每块做线性投影。比手动切更高效。
+> 768个卷积核
 
 ---
 
@@ -261,10 +260,7 @@ graph LR
 
 **序列长度从 196 变成 197。**
 
-> [!example] 类比
-> 运镜小车有 196 个传感器（Patch），每个传感器记录一块区域的数据。Class Token 就像车上的"总指挥"——它本身不直接观测画面，但通过 Self-Attention 听取所有传感器的汇报后，做最终决策。
->
-> 为什么不直接对 196 个 Patch 做平均（像 CNN 的 GAP）？因为 Class Token 是**可学习的**，能学会"该关注哪些 Patch 的信息"。
+为什么不直接对 196 个 Patch 做平均（像 CNN 的 GAP）？因为 Class Token 是**可学习的**，能学会"该关注哪些 Patch 的信息"。
 
 ### 3.2 代码实现
 

@@ -405,6 +405,8 @@ td_target = rewards + self.gamma * next_q.squeeze(1) * (1 - dones)
 
 ## 下一步学习
 
+- [[Q-Learning完整流程详解]] — 表格版 Q-Learning 的独立详解：机器狗找充电桩全程数值验算，本文的前置阅读
+- [[DQN完整流程详解]] — DQN 的独立详解：连续世界找充电桩，致命三重奏、经验回放、目标网络、像素版 DQN 全程数值拆解
 - [[强化学习基础-MDP与贝尔曼方程]] — Q-Learning 的数学基础：MDP 和贝尔曼方程
 - [[策略梯度与PPO详解]] — 策略型 RL 的代表，处理连续动作空间
 - [[RLHF与大模型对齐]] — DQN 思想如何迁移到大模型训练
