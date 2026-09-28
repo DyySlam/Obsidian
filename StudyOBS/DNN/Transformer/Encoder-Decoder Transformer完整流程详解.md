@@ -713,6 +713,7 @@ print(f"logits 形状: {logits.shape}, loss: {loss.item():.4f}")
 - [[BERT vs GPT]] — Encoder-Only / Decoder-Only 之争
 - [[BatchNorm详解]] — LayerNorm 与 BatchNorm 的区别
 - [[反向传播详解]] — 梯度如何穿过 Cross-Attention 流回 Encoder
+- [[Jev决策模型完整流程详解]] — "只用 Prefill、砍掉 Decode"的决策模型：Encoder 侧的极端用法
 - [[优化器对比]] — Adam 与 Noam 学习率调度
 - [[激活函数对比]] — ReLU 到 SwiGLU 的演进
 - [[ResNet详解]] — Post/Pre-Norm 之争与残差思想的呼应
