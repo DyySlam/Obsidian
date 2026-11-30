@@ -249,6 +249,8 @@ with torch.no_grad():
 > 3. running_mean/running_var 会被验证数据"污染"
 >
 > 务必养成习惯：**训练前 `model.train()`，测试前 `model.eval()`**。
+>
+> 这两个方法到底切换了什么、`eval()` 与 `torch.no_grad()` 的区别、以及完整训练/验证骨架，见 [[PyTorch基础#5.4 model.train() 与 model.eval() 详解]]。
 
 ---
 

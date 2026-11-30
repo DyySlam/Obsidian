@@ -10,6 +10,9 @@ aliases:
   - Tensor
   - autograd
   - nn.Module
+  - train模式
+  - eval模式
+updated: 2026-11-04
 ---
 
 # PyTorch 基础
@@ -511,7 +514,208 @@ model.eval()              # 评估模式：关闭 Dropout，BN 用全局统计�
 ```
 
 > [!warning] train() / eval() 必须显式切换
-> 忘记 `model.eval()` 会导致：评估时 Dropout 仍在随机丢弃、BatchNorm 用 batch 统计量导致结果不稳定。验证完记得切回 `model.train()`。
+> 忘记 `model.eval()` 会导致：评估时 Dropout 仍在随机丢弃、BatchNorm 用 batch 统计量导致结果不稳定。验证完记得切回 `model.train()`。详细机制见 5.4 节。
+
+### 5.4 model.train() 与 model.eval() 详解
+
+> [!abstract] 它们只是切换一个布尔开关，不是"训练 vs 推理"的算法语义
+> `model.train()` / `model.eval()` 把模块的 `training` 属性设为 `True` / `False`，并**递归**传给所有子模块。真正改变行为的是各个层自己：Dropout 看这个开关决定是否随机丢弃，BatchNorm 看它决定用哪套统计量。**如果你的自定义层不检查 `self.training`，切换对它没有任何影响。**
+
+#### 5.4.1 开关到底影响了谁
+
+```mermaid
+flowchart TD
+    A["model.train()"] --> B["self.training = True<br/>递归传播到所有子模块"]
+    B --> C["Dropout: 随机置零 + 按 1/(1-p) 缩放"]
+    B --> D["BatchNorm: 用当前 batch 统计量<br/>并更新 running_mean / running_var"]
+    B --> E["DropPath / Stochastic Depth: 随机跳过残差分支"]
+
+    F["model.eval()"] --> G["self.training = False<br/>递归传播到所有子模块"]
+    G --> H["Dropout: 原样直通（不置零）"]
+    G --> I["BatchNorm: 用 running 统计量<br/>且不更新"]
+    G --> J["DropPath: 全部保留"]
+
+    style B fill:#fde68a
+    style G fill:#bbf7d0
+```
+
+| 模块 | `model.train()` 时 | `model.eval()` 时 |
+|------|--------------------|-------------------|
+| `nn.Dropout` / `Dropout2d` / `Dropout3d` | 按概率 $p$ 随机置零，保留单元乘以 $\frac{1}{1-p}$ | 原样直通，不置零、不缩放 |
+| `nn.BatchNorm1d/2d/3d` | 用当前 mini-batch 的 $\mu_B,\sigma_B^2$ 标准化，并用 EMA 更新 running 统计量 | 用累积的 `running_mean` / `running_var` 标准化，**不更新** |
+| `DropPath` / Stochastic Depth | 按概率跳过残差分支 | 全部保留 |
+| `nn.LSTM` / `GRU` 的 `dropout` | 层间 Dropout 生效 | 关闭 |
+| 自定义模块 | 只有你写了 `if self.training:` 才有区别 | 同上 |
+
+> [!note] 例外
+> 若构造 BN 时设了 `track_running_stats=False`，它没有 running 统计量，**eval 时也会用当前 batch 统计量**，此时 `train()` / `eval()` 对它的数值行为没有影响。遇到这种配置不要指望 `eval()` 能"冻结"统计量。
+
+#### 5.4.2 Dropout：训练随机丢弃，评估直通
+
+训练时对每个神经元输出引入伯努利掩码 $m\sim\mathrm{Bernoulli}(1-p)$，并**在训练阶段就缩放**（Inverted Dropout）：
+
+$$
+\tilde h = \frac{m\odot h}{1-p}
+\quad\Longrightarrow\quad
+\mathbb{E}[\tilde h]=h
+$$
+
+因为期望已经在训练时对齐，评估时直接用完整网络、**不做任何缩放**即可。
+
+单点算例：$h=[1.0,\ 2.0]$，$p=0.5$，某次掩码 $m=[1,\ 0]$。
+
+| 阶段 | 计算 | 输出 |
+|------|------|------|
+| 训练 | $[1.0\times\frac{1}{0.5},\ 2.0\times0]$ | $[2.0,\ 0.0]$ |
+| 评估 | 直通 | $[1.0,\ 2.0]$ |
+
+> [!tip] "eval 相当于按保留概率缩放权重"是什么意思
+> 早期**非 Inverted** 的 Dropout 在训练时不缩放，而是在推理时把输出乘以 $(1-p)$，以匹配训练时的期望——这等价于把下一层的权重整体乘以 $(1-p)$。现代框架（含 PyTorch）把缩放提前到训练阶段（乘 $\frac{1}{1-p}$），所以推理阶段直接直通，无需任何缩放。
+
+#### 5.4.3 BatchNorm：训练"写"统计量，评估"读"统计量
+
+设某 BN 层 `running_mean = 0`（初始值），PyTorch 的 BN `momentum = 0.1`：
+
+$$
+\text{running\_mean} \leftarrow (1-0.1)\cdot\text{running\_mean} + 0.1\cdot\mu_B
+$$
+
+| 阶段 | 第 1 个 batch（$\mu_B=1.0$） | 第 2 个 batch（$\mu_B=2.0$） |
+|------|------------------------------|------------------------------|
+| train | 用 $\mu_B=1.0$ 标准化；running_mean 更新为 $0.9\times0+0.1\times1.0=0.1$ | 用 $\mu_B=2.0$ 标准化；running_mean 更新为 $0.9\times0.1+0.1\times2.0=0.29$ |
+| eval | 用 `running_mean=0.29` 标准化；**不更新** | 仍用 0.29；**不更新** |
+
+两个直接后果：
+
+1. **忘了 `eval()` → 指标抖动**：评估时每个 batch 用自己的 $\mu_B,\sigma_B^2$，结果依赖 batch 大小和组成；最后一个 batch 很小或只有 1 个样本时，$\sigma_B^2\approx0$，输出会严重失真。
+2. **忘了 `eval()` → 统计量被推理数据污染**：验证/测试的每个 batch 都会按上面的 EMA 改写 `running_mean/running_var`。`momentum=0.1` 意味着约 10 个 batch 就能把旧值"洗掉"大半，模型的长期统计记忆会混入验证集分布。
+
+> [!warning] 两个 `momentum` 含义相反
+> - 优化器的 `momentum=0.9`：梯度记忆长度，**越大记得越久**。
+> - BatchNorm 的 `momentum=0.1`：running 统计量的更新率，**越大忘得越快**（0.1 表示新 batch 占 10%）。
+> 不要因为名字相同就套用同一套直觉。
+
+#### 5.4.4 `eval()` 与 `torch.no_grad()` 是两件完全不同的事
+
+| 操作 | 管什么 | 不管什么 |
+|------|--------|----------|
+| `model.eval()` | **层的行为**：Dropout 关闭、BN 读 running 统计量 | 不关闭梯度图；仍可 `backward()`，仍会占显存 |
+| `with torch.no_grad()` | **autograd 是否记录运算**：不建图、省显存、加速 | 不改变 Dropout / BN 的行为 |
+| `param.requires_grad_(False)` | 参数是否累积梯度 | 不停止 BN 更新 running 统计量，也不等于 `eval()` |
+
+几个容易踩的点：
+
+- 验证/测试的标准组合是 **`model.eval()` + `torch.no_grad()`**：前者保证数值行为正确，后者保证不浪费显存。
+- 做**显著性图、对抗样本、梯度惩罚**时，需要 `eval()` 但**不能**加 `no_grad()`——你要的就是梯度。
+- BN 更新 running 统计量是 buffer 赋值，**不是**梯度运算，所以 `no_grad()` 阻止不了它；只有 `eval()` 能让它停止更新。
+- `requires_grad=False` 只冻结参数，BN 若仍在 `train()` 模式，照样用 batch 统计量并更新 running 统计量。
+
+#### 5.4.5 完整训练 / 验证骨架（逐行注明位置理由）
+
+```python
+import torch
+import torch.nn as nn
+
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+model = Net().to(device)                 # Net 内含 Dropout / BatchNorm
+criterion = nn.CrossEntropyLoss()
+optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.01)
+
+
+def train_one_epoch(model, loader, optimizer, criterion, device):
+    model.train()                        # ①
+    total_loss, total = 0.0, 0
+    for x, y in loader:
+        x, y = x.to(device), y.to(device)
+
+        optimizer.zero_grad()            # ②
+        logits = model(x)                # ③
+        loss = criterion(logits, y)
+        loss.backward()                  # ④
+        optimizer.step()                 # ⑤
+
+        total_loss += loss.item() * x.size(0)   # ⑥
+        total += x.size(0)
+    return total_loss / total
+
+
+@torch.no_grad()                         # ⑦
+def evaluate(model, loader, criterion, device):
+    model.eval()                         # ⑧
+    total_loss, correct, total = 0.0, 0, 0
+    for x, y in loader:
+        x, y = x.to(device), y.to(device)
+        logits = model(x)
+        total_loss += criterion(logits, y).item() * x.size(0)
+        correct += logits.argmax(1).eq(y).sum().item()
+        total += x.size(0)
+    return total_loss / total, correct / total
+
+
+best_acc = 0.0
+for epoch in range(epochs):
+    train_loss = train_one_epoch(model, train_loader, optimizer, criterion, device)  # ⑨
+    val_loss, val_acc = evaluate(model, val_loader, criterion, device)               # ⑩
+
+    print(f"epoch {epoch}: train {train_loss:.4f} | "
+          f"val {val_loss:.4f} | acc {val_acc:.4f}")
+
+    if val_acc > best_acc:               # ⑪
+        best_acc = val_acc
+        torch.save(model.state_dict(), "best.pth")
+```
+
+逐行说明：
+
+| 编号 | 位置 | 为什么必须在这里 |
+|------|------|------------------|
+| ① | 每个 epoch 训练循环的**最开头** | 必须在第一次前向之前切到训练行为；放在 batch 循环里反复调用虽无害，但语义混乱 |
+| ② | `backward()` **之前** | 清空上一轮梯度；注意它不清动量缓冲和 BN 的 running 统计量 |
+| ③ | 训练前向 | 此时 Dropout 生效、BN 用 batch 统计量并更新 running 统计量 |
+| ④ | 训练反向 | 训练阶段**绝不能**包在 `no_grad()` 里，否则无法计算梯度 |
+| ⑤ | `backward()` **之后** | 用刚算出的梯度更新参数 |
+| ⑥ | 累加统计量时 | `.item()` 把 0 维 Tensor 转成 Python float，切断计算图，避免显存泄漏 |
+| ⑦ | 整个验证函数的**装饰器** | 让函数体内所有前向都不建图；这是梯度层面的开关，与 ⑧ 互补 |
+| ⑧ | 验证前向的**最前面** | 必须在第一个验证 batch 前切到评估行为，否则第一批就已经污染 running 统计量 |
+| ⑨ | 每轮训练入口 | 函数内部第一行就是 `model.train()`，确保从验证模式恢复 |
+| ⑩ | 每轮验证入口 | 函数内部第一行就是 `model.eval()`，确保训练模式被关掉 |
+| ⑪ | 保存最佳模型前 | `state_dict` 里包含 BN 的 `running_mean/var`，它们只在 `train()` 模式下被正确累积 |
+
+> [!tip] "验证完要不要手动切回 `train()`？"
+> 如果下一轮仍然调用 `train_one_epoch()`，它会自己执行 `model.train()`，不必手写；但如果你在验证之后直接插入一段训练代码，就必须先显式切回。
+
+#### 5.4.6 常见坑与自检清单
+
+| 坑 | 现象 | 根因 | 修法 |
+|----|------|------|------|
+| 评估忘 `eval()` | 指标每次不同、偏低 | Dropout 仍随机、BN 用 batch 统计量 | 评估前 `model.eval()` |
+| 评估忘 `eval()`（BN 场景） | 推理结果随 batch 组成变化；单样本几乎失效 | batch 统计量取代 running 统计量 | 同上；单样本时尤其明显 |
+| 评估忘 `eval()`（长时间） | 训练好的 BN 统计量"漂移" | 验证 batch 一直在更新 running 统计量 | 同上 |
+| 验证后忘 `train()` | 后续训练收敛慢、训练指标异常 | Dropout 被关、BN 不再更新统计量 | 训练循环开头 `model.train()` |
+| `eval()` 当成 `no_grad()` | 显存仍高、速度慢 | `eval()` 只关层行为，不关计算图 | 再包 `with torch.no_grad():` |
+| `no_grad()` 当成 `eval()` | 指标仍抖动 | 计算图关了，但 Dropout/BN 行为没变 | 两个都要，顺序无所谓 |
+| 冻结参数后以为不用 `eval()` | BN 统计量仍被改写 | `requires_grad=False` 不冻结 buffer 更新 | 冻结层单独 `eval()` |
+| 加载 `state_dict` 后直接推理 | 结果不对 | 模型默认处于 `train()` 模式 | `load_state_dict` 后立刻 `model.eval()` |
+| 父模块 `train()` 覆盖子模块设置 | 局部冻结失效 | `train()` 递归传播 | 先 `model.train()`，再对子模块单独 `eval()` |
+
+自检小实验（可直接跑）：
+
+```python
+bn = model.bn1                                # 任取一个 BatchNorm 层
+model.eval()
+before = bn.running_mean.clone()
+with torch.no_grad():
+    model(torch.randn(4, 3, 32, 32))
+print(torch.equal(before, bn.running_mean))   # True：eval 下统计量不变
+
+model.train()
+with torch.no_grad():
+    model(torch.randn(4, 3, 32, 32))
+print(torch.equal(before, bn.running_mean))   # False：train 下即使 no_grad 也会更新
+```
+
+> [!important] 一句话总结
+> `train()` / `eval()` 管**层的行为**，`no_grad()` 管**梯度图**。验证 = `eval()` + `no_grad()`；训练 = `train()` + 正常梯度。两者混淆，就会出现"指标抖动""显存爆炸""统计量被污染"这三类经典问题。
 
 ---
 
@@ -569,7 +773,7 @@ nn.BatchNorm2d(num_features, eps=1e-5, momentum=0.1, affine=True, track_running_
 ```
 
 > [!warning] BatchNorm 的 train/eval 行为不同
-> 这也是为什么必须正确切换 `model.train()` / `model.eval()` 的核心原因之一。评估时若仍用 batch 统计量，单样本推理结果会严重失真。
+> 这也是为什么必须正确切换 `model.train()` / `model.eval()` 的核心原因之一。评估时若仍用 batch 统计量，单样本推理结果会严重失真。完整机制见 [[#5.4 model.train() 与 model.eval() 详解]]。
 
 ### 6.4 其他常用层速查
 
@@ -753,6 +957,8 @@ for epoch in range(num_epochs):
 > 1. `model.eval()` —— 关闭 Dropout / BN 用全局统计量；
 > 2. `with torch.no_grad():` —— 不建图、省内存；
 > 3. 验证完若继续训练，记得切回 `model.train()`。
+>
+> 这三件事各自管什么、为什么不能互相替代，见 5.4.4 小节。
 
 > [!example] metrics 计算通用模式
 > ```python
