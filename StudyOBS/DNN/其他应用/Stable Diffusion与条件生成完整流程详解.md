@@ -2,7 +2,6 @@
 tags:
   - 深度学习
   - 扩散模型
-  - Stable Diffusion
   - LDM
   - DiT
   - 文生图
