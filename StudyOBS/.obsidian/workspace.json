@@ -4,17 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "9e522cb27e361eff",
+        "id": "357d640b503b5d25",
         "type": "tabs",
         "children": [
           {
-            "id": "4c6e605345dfec89",
+            "id": "dcf5a5dd0e78e504",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "PhD/具身智能研究主线_Tracker知识复用与世界模型.md",
+                "mode": "preview",
+                "source": false
+              },
               "icon": "lucide-file",
-              "title": "新标签页"
+              "title": "具身智能研究主线_Tracker知识复用与世界模型"
             }
           }
         ]
@@ -76,7 +80,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 350.71484375
+    "width": 200,
+    "collapsed": true
   },
   "right": {
     "id": "a898f4958718f892",
@@ -192,18 +197,23 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "4c6e605345dfec89",
+  "active": "dcf5a5dd0e78e504",
   "lastOpenFiles": [
-    "DNN/其他应用/PhD/GR00T_SONIC_学习与研究笔记.md",
-    "DNN/其他应用/PhD/GR00T2.svg",
-    "DNN/其他应用/PhD/GR00T.svg",
-    "DNN/其他应用/PhD",
+    "未命名 1.md",
+    "PhD/具身智能研究主线_Tracker知识复用与世界模型.md",
+    "PhD/GR00T_SONIC_学习与研究笔记.md",
+    "未命名.md",
+    "PhD/SONIC.svg",
+    "DNN/其他应用/DiT4DiT_论文深度解读.md",
+    "APP/3D记录.md",
+    "PhD/GR00T2.svg",
+    "PhD/GR00T.svg",
+    "PhD",
     "DNN/其他应用/ScenesAI_World_Model_Dreamer_MuJoCo_学习笔记.md",
     "DNN/其他应用/GR00T_SONIC_学习与研究笔记.md",
     "DNN/其他应用/GR00T2.svg",
     "DNN/其他应用/GR00T.svg",
     "DNN/其他应用/Diffusion与Flow_Matching_完整学习笔记.md",
-    "DNN/其他应用/DiT4DiT_论文深度解读.md",
     "DNN/其他应用/Stable Diffusion与条件生成完整流程详解.md",
     "DNN/通用基础/求导与优化-从牛顿法到深度学习.md",
     "DNN/通用基础/激活函数对比.md",
@@ -224,10 +234,6 @@
     "DNN/强化学习/策略梯度与PPO详解.md",
     "DNN/强化学习/Q-Learning完整流程详解.md",
     "DNN/强化学习/RLHF与大模型对齐.md",
-    "DNN/强化学习/强化学习基础-MDP与贝尔曼方程.md",
-    "DNN/其他应用/2D扩散模型-DDPM完整流程详解.md",
-    "DNN/Transformer/ViT完整流程详解.md",
-    "DNN/强化学习/强化学习在机器人中的应用.md",
     "Hardware/lessonv3-slides.pdf",
     "Hardware",
     "lessonv3.html",
@@ -241,7 +247,6 @@
     "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/images/00075.jpg",
     "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/images/00021.jpg",
     "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/images/00007.jpg",
-    "Other/C++/C++_Primer_5th/CPP-Primer-5th-Edition/src/images/teamlib.gif",
     "SLAM.canvas"
   ]
 }
